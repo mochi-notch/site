@@ -1,3 +1,22 @@
+# Mochi website
+
+## Code
+
+- Keep changes focused. Follow the surrounding JSX and CSS style. Reuse existing components and avoid new dependencies for small tasks.
+- Keep static content in `app/page.jsx` and interactive controls in `app/controls.jsx`. Keep the simulator in `app/demo.js` self-contained and clean up timers and listeners on unmount.
+- Use sample data only. The demo must never execute commands, read dropped file contents, or contact real providers.
+
+## Design
+
+- Match the alpine artwork, pixel buddies, typography, spacing, and motion already in `app/globals.css`. Reuse assets from `public/`.
+- Keep the headline steady as the notch changes size. Support narrow screens, touch, keyboard navigation, visible focus, and reduced motion.
+- Keep copy short and specific. Check product claims against the app before changing them.
+
+## Verification
+
+- Leave testing and browser review to the user unless requested. When asked for tests, cover the specific behavior with the smallest useful example. Avoid large fixtures, broad snapshots, and new test frameworks for small changes.
+- Run locally with `npm run dev`. Only commit, push, or deploy when asked.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
