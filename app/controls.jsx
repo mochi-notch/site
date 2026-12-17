@@ -14,27 +14,32 @@ export function DemoProvider({ children }) {
       {children}
       <dialog ref={dialog} aria-labelledby="compatibility">
         <h2 id="compatibility">Mochi for Mac</h2>
-        <p>Mochi is in private beta. There’s no public download yet.</p>
         <p>
-          The current build requires an Apple silicon MacBook with a notch and
-          macOS 15 or later. It hasn’t been notarized by Apple.
+          Open the signed and Apple-notarized <code>.dmg</code> and drag{" "}
+          <code>Mochi.app</code> into your <strong>Applications</strong> folder.
         </p>
-        <form method="dialog">
-          <button>Got it</button>
-        </form>
+        <p>
+          Requires an Apple silicon MacBook with a notch running macOS 15
+          Sequoia or later. Licensed under GPL-3.0-only.
+        </p>
+        <div className="actions">
+          <a className="dialogDownload" href="/download">
+            Download .dmg
+          </a>
+          <form method="dialog">
+            <button>Close</button>
+          </form>
+        </div>
       </dialog>
     </DemoContext.Provider>
   );
 }
 
-export function Compatibility({ children, mobile = false }) {
+export function Compatibility({ children }) {
   const { dialog } = useContext(DemoContext);
   return (
-    <button
-      className={mobile ? "mobileBeta beta" : "beta"}
-      onClick={() => dialog.current.showModal()}
-    >
-      {children}Check compatibility
+    <button onClick={() => dialog.current?.showModal()}>
+      {children || "Requirements & install"}
     </button>
   );
 }

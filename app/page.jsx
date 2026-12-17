@@ -10,6 +10,18 @@ export default function Home() {
     </DemoProvider>
   );
 }
+const AppleLogo = (
+  <svg
+    width="17"
+    height="19"
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    aria-hidden="true"
+  >
+    <path d="M17.05 12.54c.03 3.27 2.87 4.36 2.9 4.37-.02.08-.45 1.56-1.49 3.09-.9 1.32-1.84 2.63-3.32 2.66-1.45.03-1.92-.86-3.58-.86-1.65 0-2.18.83-3.55.89-1.43.05-2.52-1.43-3.43-2.74C2.72 17.26 1.3 12.36 3.21 9.05c.95-1.65 2.65-2.7 4.49-2.73 1.4-.03 2.72.94 3.58.94.86 0 2.48-1.17 4.18-1.71.03 2.71.29 3.99 2.17-.1.06-2.38 1.39-2.4 4.11zM14.4 4.47C15.15 3.56 15.66 2.3 15.52 1c-1.08.04-2.39.72-3.17 1.63-.69.8-1.3 2.09-1.14 3.34 1.21.1 2.43-.61 3.19-1.5Z" />
+  </svg>
+);
+
 function Hero() {
   return (
     <section className="sky" id="home">
@@ -18,17 +30,9 @@ function Hero() {
           <img src="/logo.png" width="46" alt="" />
           Mochi
         </a>
-        <Compatibility>
-          <svg
-            width="18"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path d="M17.05 12.54c.03 3.27 2.87 4.36 2.9 4.37-.02.08-.45 1.56-1.49 3.09-.9 1.32-1.84 2.63-3.32 2.66-1.45.03-1.92-.86-3.58-.86-1.65 0-2.18.83-3.55.89-1.43.05-2.52-1.43-3.43-2.74C2.72 17.26 1.3 12.36 3.21 9.05c.95-1.65 2.65-2.7 4.49-2.73 1.4-.03 2.72.94 3.58.94.86 0 2.48-1.17 4.18-1  .71.03 2.71.29 3.99 2.17-.1.06-2.38 1.39-2.4 4.11zM14.4 4.47C15.15 3.56 15.66 2.3 15.52 1c-1.08.04-2.39.72-3.17 1.63-.69.8-1.3 2.09-1.14 3.34 1.21.1 2.43-.61 3.19-1.5Z" />
-          </svg>
-        </Compatibility>
+        <a className="beta" href="/download">
+          {AppleLogo}Download for Mac
+        </a>
       </nav>
       <Notch />
       <header>
@@ -42,10 +46,19 @@ function Hero() {
           <br className="wide" /> without leaving the window you’re in.
         </p>
         <div className="links">
+          <a id="download" href="/download">
+            {AppleLogo}Download .dmg
+          </a>
           <Preview view="Review" />
           <a href="#features">Explore features ↓</a>
         </div>
-        <Compatibility mobile />
+        <a className="mobileBeta beta" href="/download">
+          {AppleLogo}Download .dmg
+        </a>
+        <div className="heroNote">
+          macOS 15+ · Apple silicon · Signed &amp; notarized ·{" "}
+          <Compatibility>Install notes</Compatibility>
+        </div>
       </header>
     </section>
   );
@@ -92,36 +105,47 @@ function Questions() {
       <details>
         <summary>Will Mochi run on my Mac?</summary>
         <p>
-          The beta requires a MacBook with a notch, Apple silicon and macOS 15
-          Sequoia or later.
+          Mochi requires a MacBook with a notch, Apple silicon and macOS 15
+          Sequoia or later. <a href="/download">Download the signed and
+          notarized .dmg</a>, open it, and drag <code>Mochi.app</code> into your{" "}
+          <strong>Applications</strong> folder.
         </p>
       </details>
       <details>
         <summary>Which coding agents work with Mochi?</summary>
         <p>
-          Mochi tracks Claude Code, Codex, Gemini CLI and Antigravity CLI.
-          Claude Code and Codex also support permission requests in the notch.
+          Mochi tracks Claude Code, Codex, Antigravity CLI, Gemini CLI and T3
+          Code. Claude Code and Codex also support permission requests in the
+          notch.
         </p>
       </details>
       <details>
         <summary>What connects to the internet?</summary>
         <p>
-          Mochi runs locally. Usage checks, Spotify artwork, lyrics and updates
-          use online services. Google Tasks imports and prompt emotion analysis
-          are optional. Emotion analysis uses your own provider key and sends
-          prompts to that provider.
+          Mochi runs locally with no telemetry or analytics. Usage checks,
+          Spotify album art (Apple Music artwork is read locally), lyrics from
+          LRCLIB, and update checks via <a href="/api/releases">trymochi.org</a>{" "}
+          (with GitHub and <code>gh</code> CLI fallback) use online services. Optional emotion
+          analysis uses your own API key and sends prompts to that provider.
+          Google Tasks import is temporarily disabled. See our{" "}
+          <a href="/privacy">Privacy Policy</a> for details.
         </p>
       </details>
       <details>
-        <summary>Can I download Mochi yet?</summary>
+        <summary>How is Mochi licensed and distributed?</summary>
         <p>
-          Mochi is in private beta. A public download and pricing haven’t been
-          announced.
+          Mochi is free, open-source software licensed under{" "}
+          <a href="/LICENSE.txt">GPL-3.0-only</a>, with source code on{" "}
+          <a href="https://github.com/mochi-notch/mochi">GitHub</a>. Direct Mac
+          builds are Developer ID signed, notarized by Apple, and distributed
+          outside the Mac App Store.
         </p>
       </details>
       <footer>
-        Mochi · Built on <a href="https://github.com/sk-ruban/notchi">Notchi</a>{" "}
-        by sk-ruban · <a href="/LICENSE.txt">GPL-3.0-only</a>
+        Mochi · <a href="/download">Download</a> ·{" "}
+        <a href="/privacy">Privacy</a> · <a href="/licenses">Licenses</a> ·{" "}
+        <a href="/LICENSE.txt">GPL-3.0-only</a> ·{" "}
+        <a href="https://github.com/mochi-notch/mochi">GitHub</a>{" "}
         <a href="#home">Back to top</a>
       </footer>
     </section>

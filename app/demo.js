@@ -6,7 +6,6 @@ const paths = {
   RepeatTrack: "M3 12V9q0-3 3-3h14l-3-3m3 3-3 3m4 3v3q0 3-3 3H4l3 3m-3-3 3-3",
   Lyrics: "M14 4h6v6m0-6-7 7M4 14v6h6m-6 0 7-7",
   Player: "M20 10h-6V4m0 6 7-7M10 20v-6H4m6 0-7 7",
-  Cloud: "M6 19a5 5 0 1 1 1-10 6 6 0 0 1 12 2 4 4 0 1 1 0 8Z",
   Trash: "M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7",
   Home: "M2 11 11 3.5Q12 2.7 13 3.5L22 11M5 9v11h5v-6h4v6h5V9M17 6V4h2v4",
   Calendar:
@@ -339,19 +338,18 @@ export function mountDemo(root, dialog, setAnswered) {
   ];
   let composing = false,
     editing = -1,
-    due = "",
-    imported = false;
+    due = "";
   function taskEditor() {
     return `<div class="dateField"><label><input id="dueEnabled" type="checkbox" ${due ? "checked" : ""}>Due</label>
  <input id="due" aria-label="Deadline" type="datetime-local" value="${due}" ${due ? "" : "disabled"}></div>`;
   }
   function taskPanel(history = false) {
     return `<div class="row"><h3>${history ? "Prior Tasks" : "Tasks"}</h3><div class="tools">
- ${history ? button("Tasks", "‹ Back") : icon("Cloud", "Google Tasks") + button("History", "↺ Prior Tasks") + (composing ? "" : button("New", "＋ New Task"))}</div></div>
+ ${history ? button("Tasks", "‹ Back") : button("History", "↺ Prior Tasks") + (composing ? "" : button("New", "＋ New Task"))}</div></div>
  ${composing && !history ? `<form id="add"><div class="row"><input id="taskName" aria-label="New task" placeholder="Task name" value="${escapeText(draft)}" maxlength="60" required><button>Add</button>${button("Discard", "×", 'aria-label="Discard draft"')}</div>${taskEditor()}</form>` : ""}
  ${
    tasks
-     .map(([name, done, deadline, google], i) => {
+     .map(([name, done, deadline], i) => {
        if (done !== history) return "";
        const remaining = (new Date(deadline) - Date.now()) / 3600000;
        const label = deadline
@@ -365,7 +363,7 @@ export function mountDemo(root, dialog, setAnswered) {
        const color =
          remaining < 1 ? "#ff847b" : remaining < 3 ? "#ffcb68" : "#c3c9d4";
        return `<div class="taskRow"><input type="checkbox" aria-label="${history ? "Reopen" : "Complete"} task" data-task="${i}" ${done ? "checked" : ""}>
-    <span>${escapeText(name)}${google ? "<small>Google Tasks · Personal</small>" : ""}
+    <span>${escapeText(name)}
     ${history ? "" : button("edit" + i, (remaining < 0 ? "Overdue · " : "") + label, 'style="color:' + color + '"')}</span>
     ${button("delete" + i, svg("Trash"), 'aria-label="Delete task"')}</div>`;
      })
@@ -627,15 +625,13 @@ export function mountDemo(root, dialog, setAnswered) {
         );
       case "Updates":
         return (
-          help("Mochi 1.5.0 beta 7") +
+          help("Mochi 1.8.0") +
           button("Check", "Check for updates", 'class="pill"') +
           help("Demo only. No network request will be made.")
         );
       case "About":
         return (
-          help(
-            "Mochi for Mac · Demo based on Notchi by sk-ruban. GPL-3.0-only.",
-          ) +
+          help("Mochi for Mac · Free and open source (GPL-3.0-only).") +
           help(
             "OpenAI owns the OpenAI logo. This demo is independent and does not imply endorsement.",
           ) +
@@ -682,16 +678,6 @@ export function mountDemo(root, dialog, setAnswered) {
         return taskPanel();
       case "History":
         return taskPanel(true);
-      case "Cloud":
-        return (
-          "<h3>Google Tasks</h3><p>Personal · 2 sample tasks. This import is read-only and uses no Google account.</p>" +
-          button(
-            "Import",
-            imported ? "Already imported" : "Import samples",
-            'class="pill" ' + (imported ? "disabled" : ""),
-          ) +
-          button("Tasks", "Back to tasks", 'class="pill"')
-        );
       case "Deadline":
         return (
           "<h3>Edit deadline</h3>" +
@@ -1185,14 +1171,6 @@ export function mountDemo(root, dialog, setAnswered) {
       view = "Deadline";
     } else if (k === "Save") {
       tasks[editing][2] = due;
-      view = "Tasks";
-    } else if (k === "Import") {
-      if (!imported)
-        tasks.push(
-          ["Send design notes", false, "", true],
-          ["Pick up coffee", false, "", true],
-        );
-      imported = true;
       view = "Tasks";
     } else if (k.startsWith("file")) {
       chosen = +k.slice(4);
