@@ -52,9 +52,6 @@ function Hero() {
           <Preview view="Review" />
           <a href="#features">Explore features ↓</a>
         </div>
-        <a className="mobileBeta beta" href="/download">
-          {AppleLogo}Download .dmg
-        </a>
         <div className="heroNote">
           macOS 15+ · Apple silicon · Signed &amp; notarized ·{" "}
           <Compatibility>Install notes</Compatibility>

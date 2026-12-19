@@ -734,6 +734,7 @@ export function mountDemo(root, dialog, setAnswered) {
     tray = $("#preview"),
     screenEl = $("#screen");
   const hint = $("#hint"),
+    back = $("#back"),
     compact = $("#compact");
 
   $("#tabs").innerHTML = tabs.map((name) => icon(name)).join("");
@@ -888,7 +889,7 @@ export function mountDemo(root, dialog, setAnswered) {
     resize();
   }
 
-  function openPanel() {
+  function openPanel(instant) {
     cancel(leaveTimer);
     cancel(hoverTimer);
     if (opened) return;
@@ -899,8 +900,18 @@ export function mountDemo(root, dialog, setAnswered) {
     compact.setAttribute("aria-expanded", "true");
     compact.hidden = true;
     tray.hidden = false;
-    shell.classList.add("open", "opening");
-    schedule(() => shell.classList.remove("opening"), 400);
+    if (instant === true) {
+      // The first open on page load skips the grow animation so the notch is never empty.
+      shell.classList.add("instant", "open");
+      // Keep sizes snapping until the layout settles or the visitor interacts.
+      const settle = () => shell.classList.remove("instant");
+      schedule(settle, 1200);
+      root.addEventListener("pointerdown", settle, { once: true, signal });
+      root.addEventListener("keydown", settle, { once: true, signal });
+    } else {
+      shell.classList.add("open", "opening");
+      schedule(() => shell.classList.remove("opening"), 400);
+    }
     render();
     if (focus)
       ($("#tabs").hidden ? $("#return") : $("#tabs button")).focus({
@@ -924,6 +935,7 @@ export function mountDemo(root, dialog, setAnswered) {
     renderCompact();
     shell.classList.remove("open");
     hint.textContent = "Open notch";
+    back.hidden = true;
   }
 
   function closeAndFocus() {
@@ -945,6 +957,7 @@ export function mountDemo(root, dialog, setAnswered) {
   };
   $("#shut").onclick = closeAndFocus;
   hint.onclick = () => {
+    back.hidden = true;
     if (!opened) openPanel();
     else if (view === "Home") closeAndFocus();
     else {
@@ -1228,8 +1241,9 @@ export function mountDemo(root, dialog, setAnswered) {
     view = "Review";
     $("#result").textContent = "";
   }
-  function visit(next) {
+  function visit(next, fromFeatures) {
     window.scrollTo(0, 0);
+    back.hidden = !fromFeatures;
     cancel(leaveTimer);
     if (next === "Tasks") {
       composing = true;
@@ -1383,7 +1397,7 @@ export function mountDemo(root, dialog, setAnswered) {
     }
     updatePlayback();
   }, 1000);
-  openPanel();
+  openPanel(true);
 
   return {
     visit,

@@ -131,6 +131,28 @@ details p {
 summary {
   font-weight: 600;
   font-size: 18px;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary:after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border: solid #5a7189;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-3px) rotate(45deg);
+  transition: transform 0.2s;
+}
+details[open] > summary:after {
+  transform: translateY(2px) rotate(-135deg);
 }
 #faq h2 {
   margin-bottom: 24px;
@@ -264,6 +286,21 @@ nav > * {
   pointer-events: auto;
   color: #263e56;
 }
+.shell.instant,
+.shell.instant * {
+  transition: none !important;
+}
+.guide > * {
+  white-space: nowrap;
+}
+.guide:has(#back:not([hidden])) > span {
+  display: none;
+}
+#back {
+  padding: 9px 15px;
+  border-radius: 24px;
+  pointer-events: auto;
+}
 .guide button {
   background: #ffffff80;
   padding: 9px 15px;
@@ -359,9 +396,6 @@ dialog .actions .dialogDownload {
   font-size: 14px;
   font-weight: 600;
 }
-.mobileBeta {
-  display: none;
-}
 .columns button {
   display: inline-flex;
   color: #185790;
@@ -381,12 +415,18 @@ dialog .actions .dialogDownload {
   nav {
     display: none;
   }
-  .mobileBeta {
-    display: flex;
-    margin: 14px auto;
-    background: #fffd;
-    color: #152638;
-    padding: 10px 16px;
+  .guide button,
+  #back {
+    min-height: 44px;
+  }
+  .columns button {
+    min-height: 44px;
+    margin-bottom: 0;
+  }
+  .heroNote button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
   .columns {
     grid-template-columns: 1fr;
@@ -427,6 +467,14 @@ dialog .actions .dialogDownload {
   .links > * {
     padding: 13px 12px;
     font-size: 14px;
+  }
+  .links #download {
+    flex-basis: 100%;
+    justify-content: center;
+  }
+  .links > :not(#download) {
+    flex: 1;
+    justify-content: center;
   }
   #try {
     gap: 4px;
