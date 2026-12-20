@@ -17,7 +17,7 @@ export async function GET() {
   return NextResponse.redirect(target, {
     status: 307,
     headers: {
-      "Cache-Control": "public, s-maxage=120, stale-while-revalidate=600",
+      "Cache-Control": "public, max-age=0, s-maxage=60, stale-while-revalidate=300",
     },
   });
 }
