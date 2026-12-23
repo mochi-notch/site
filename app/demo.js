@@ -734,7 +734,7 @@ export function mountDemo(root, dialog, setAnswered) {
     tray = $("#preview"),
     screenEl = $("#screen");
   const hint = $("#hint"),
-    back = $("#back"),
+    resume = $("#resume"),
     compact = $("#compact");
 
   $("#tabs").innerHTML = tabs.map((name) => icon(name)).join("");
@@ -744,6 +744,9 @@ export function mountDemo(root, dialog, setAnswered) {
   let view = "Home",
     pinned = false,
     opened = false,
+    guided = false, // The tour is holding the panel open.
+    taken = false, // The visitor clicked the demo, so the tour leaves it alone.
+    tourStep = {},
     scene = 0,
     decision = "",
     date = new Date();
@@ -935,7 +938,6 @@ export function mountDemo(root, dialog, setAnswered) {
     renderCompact();
     shell.classList.remove("open");
     hint.textContent = "Open notch";
-    back.hidden = true;
   }
 
   function closeAndFocus() {
@@ -957,7 +959,6 @@ export function mountDemo(root, dialog, setAnswered) {
   };
   $("#shut").onclick = closeAndFocus;
   hint.onclick = () => {
-    back.hidden = true;
     if (!opened) openPanel();
     else if (view === "Home") closeAndFocus();
     else {
@@ -974,7 +975,7 @@ export function mountDemo(root, dialog, setAnswered) {
   };
   root.onpointerleave = (e) => {
     cancel(hoverTimer);
-    if (e.pointerType !== "mouse" || pinned || !opened) return;
+    if (e.pointerType !== "mouse" || pinned || guided || !opened) return;
     leaveTimer = schedule(
       () => {
         if (
@@ -992,7 +993,7 @@ export function mountDemo(root, dialog, setAnswered) {
   };
   root.onpointerenter = () => cancel(leaveTimer);
   listen("pointerdown", (e) => {
-    if (opened && !pinned && !e.target.closest(".demo")) collapse();
+    if (opened && !pinned && !guided && !e.target.closest(".demo")) collapse();
   });
   listen("keydown", (e) => {
     if (!opened || dialog.open) return;
@@ -1241,9 +1242,45 @@ export function mountDemo(root, dialog, setAnswered) {
     view = "Review";
     $("#result").textContent = "";
   }
-  function visit(next, fromFeatures) {
-    window.scrollTo(0, 0);
-    back.hidden = !fromFeatures;
+  // Follow the page as it scrolls, until the visitor clicks the demo.
+  function guide(step) {
+    tourStep = step;
+    if (taken || dialog.open) return;
+    cancel(leaveTimer);
+    cancel(tabTimer);
+    guided = Boolean(step.hold);
+    playing = step.view === "Music";
+    if (!step.view) {
+      if (!opened) return;
+      if (tray.contains(document.activeElement)) closeAndFocus();
+      else collapse();
+      return;
+    }
+    decision = step.approved ? "Approved once" : "";
+    view = step.view;
+    if (opened) render();
+    else openPanel();
+  }
+  function setTaken(next) {
+    taken = next;
+    if (taken) guided = false;
+    resume.hidden = !taken;
+  }
+  root.addEventListener(
+    "click",
+    (e) => {
+      if (!resume.contains(e.target)) setTaken(true);
+    },
+    { capture: true, signal },
+  );
+  resume.onclick = () => {
+    setTaken(false);
+    guide(tourStep);
+    hint.focus({ preventScroll: true });
+  };
+  function visit(next) {
+    setTaken(false);
+    guided = true;
     cancel(leaveTimer);
     if (next === "Tasks") {
       composing = true;
@@ -1401,6 +1438,7 @@ export function mountDemo(root, dialog, setAnswered) {
 
   return {
     visit,
+    guide,
     destroy() {
       controller.abort();
       observer.disconnect();

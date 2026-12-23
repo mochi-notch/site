@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { mountDemo } from "./demo";
+import { mountJourney } from "./journey";
 
 const DemoContext = createContext(null);
 
@@ -46,21 +47,50 @@ export function Compatibility({ children }) {
 
 export function Preview({ view, children }) {
   const { demo, answered } = useContext(DemoContext);
-  const review = view === "Review";
   return (
-    <button
-      id={review ? "try" : undefined}
-      data-preview={view}
-      onClick={() => demo.current?.visit(view, !review)}
-    >
-      {review ? (
+    <button data-preview={view} onClick={() => demo.current?.visit(view)}>
+      {children || (
         <>
           {answered ? "Replay request" : "Review a request"} <span>↑</span>
         </>
-      ) : (
-        children
       )}
     </button>
+  );
+}
+
+export function Journey({ children }) {
+  const root = useRef(null);
+  const { demo } = useContext(DemoContext);
+  useEffect(() => {
+    const journey = mountJourney(root.current, (step) =>
+      demo.current?.guide(step),
+    );
+    return () => journey.destroy();
+  }, [demo]);
+  return (
+    <div className="journey" id="home" ref={root}>
+      <div className="rail" aria-hidden="true">
+        <div className="world">
+          <div className="layer daySky"></div>
+          <div className="layer duskSky" data-layer="duskSky"></div>
+          <div className="sun" data-layer="sun"></div>
+          <div className="layer cloudLeft" data-layer="cloudLeft"></div>
+          <div className="layer cloudRight" data-layer="cloudRight"></div>
+          <div className="layer far" data-layer="far"></div>
+          <div className="layer bank" data-layer="bank"></div>
+          <div className="layer meadow" data-layer="meadow"></div>
+          <div className="layer duskTint" data-layer="duskTint"></div>
+          <div className="layer nightTint" data-layer="nightTint"></div>
+          <div className="layer stars" data-layer="stars"></div>
+          <div className="layer lights" data-layer="lights"></div>
+          <div className="moon" data-layer="moon"></div>
+          <div className="walker">
+            <span className="pet paused"></span>
+          </div>
+        </div>
+      </div>
+      {children}
+    </div>
   );
 }
 
@@ -115,10 +145,10 @@ export function Notch() {
       </div>
       <div className="guide">
         <span>Interactive demo</span>
+        <button id="resume" hidden>
+          Resume tour
+        </button>
         <button id="hint">Open notch</button>
-        <a id="back" href="#features" hidden>
-          Back to features ↓
-        </a>
       </div>
       <div className="invite">
         <img src="/logo.png" alt="" width="96" />

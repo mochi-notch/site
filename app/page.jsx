@@ -1,10 +1,31 @@
-import { Compatibility, DemoProvider, Notch, Preview } from "./controls";
+import {
+  Compatibility,
+  DemoProvider,
+  Journey,
+  Notch,
+  Preview,
+} from "./controls";
 export default function Home() {
   return (
     <DemoProvider>
       <main>
-        <Hero />
-        <Features />
+        <Journey>
+          <div className="rail front">
+            <nav>
+              <a className="brand" href="#home">
+                <img src="/logo.png" width="46" alt="" />
+                Mochi
+              </a>
+              <a className="beta" href="/download">
+                {AppleLogo}Download for Mac
+              </a>
+            </nav>
+          </div>
+          <Notch />
+          <Hero />
+          <Features />
+          <Night />
+        </Journey>
         <Questions />
       </main>
     </DemoProvider>
@@ -24,18 +45,8 @@ const AppleLogo = (
 
 function Hero() {
   return (
-    <section className="sky" id="home">
-      <nav>
-        <a className="brand" href="#home">
-          <img src="/logo.png" width="46" alt="" />
-          Mochi
-        </a>
-        <a className="beta" href="/download">
-          {AppleLogo}Download for Mac
-        </a>
-      </nav>
-      <Notch />
-      <header>
+    <div className="beat hero">
+      <header className="caption">
         <h1>
           A little world in
           <br />
@@ -57,94 +68,143 @@ function Hero() {
           <Compatibility>Install notes</Compatibility>
         </div>
       </header>
-    </section>
+    </div>
   );
 }
+// Each chapter matches a step in journey.js, which sets the demo view beside it.
 function Features() {
   return (
-    <section id="features" className="content">
-      <h2>While your code runs</h2>
-      <p>
-        Each coding session gets a pixel buddy. Select a buddy to read its
-        conversation, inspect a command, or answer a request. While you wait,
-        try another tool.
-      </p>
-      <div className="columns">
-        <article>
-          <h3>Plan a break</h3>
+    <>
+      <section className="beat" id="features">
+        <div className="caption">
+          <h2>While your code runs</h2>
+          <p>
+            Each coding session gets a pixel buddy. Select a buddy to read its
+            conversation.
+          </p>
+          <div className="tries">
+            <Preview view="Activity">Read a session ↑</Preview>
+          </div>
+        </div>
+      </section>
+      <section className="beat">
+        <div className="caption">
+          <h2>Answer from the notch</h2>
+          <p>
+            When Claude Code or Codex asks for permission, inspect the command
+            and reply without switching windows.
+          </p>
+          <div className="tries">
+            <Preview view="Review">Answer it yourself ↑</Preview>
+          </div>
+        </div>
+      </section>
+      <section className="beat">
+        <div className="caption">
+          <h2>Plan a break</h2>
           <p>Check your next meeting, then add a reminder to take a walk.</p>
-          <Preview view="Calendar">Open calendar ↑</Preview>
-          <Preview view="Tasks">Add a task ↑</Preview>
-        </article>
-        <article>
-          <h3>Pick a track</h3>
+          <div className="tries">
+            <Preview view="Calendar">Open calendar ↑</Preview>
+            <Preview view="Tasks">Add a task ↑</Preview>
+          </div>
+        </div>
+      </section>
+      <section className="beat">
+        <div className="caption">
+          <h2>Pick a track</h2>
           <p>
             Skip a song or scrub through the track. The demo player stays
             silent.
           </p>
-          <Preview view="Music">Try the player ↑</Preview>
-        </article>
-        <article>
-          <h3>Keep files handy</h3>
+          <div className="tries">
+            <Preview view="Music">Try the player ↑</Preview>
+          </div>
+        </div>
+      </section>
+      <section className="beat late">
+        <div className="caption">
+          <h2>Keep files handy</h2>
           <p>
             Clear a sample file from the shelf and reset it whenever you like.
           </p>
-          <Preview view="Files">Open file shelf ↑</Preview>
-        </article>
+          <div className="tries">
+            <Preview view="Files">Open file shelf ↑</Preview>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+function Night() {
+  return (
+    <section className="beat late night">
+      <div className="caption">
+        <h2>Bring Mochi home</h2>
+        <p>Free and open source for notched MacBooks.</p>
+        <div className="links">
+          <a href="/download">{AppleLogo}Download .dmg</a>
+        </div>
+        <div className="heroNote">
+          macOS 15+ · Apple silicon · Signed &amp; notarized
+        </div>
       </div>
     </section>
   );
 }
 function Questions() {
   return (
-    <section className="content" id="faq">
-      <h2>Questions</h2>
-      <details>
-        <summary>Will Mochi run on my Mac?</summary>
-        <p>
-          Mochi requires a MacBook with a notch, Apple silicon and macOS 15
-          Sequoia or later. <a href="/download">Download the signed and
-          notarized .dmg</a>, open it, and drag <code>Mochi.app</code> into your{" "}
-          <strong>Applications</strong> folder.
-        </p>
-      </details>
-      <details>
-        <summary>Which coding agents work with Mochi?</summary>
-        <p>
-          Mochi tracks Claude Code, Codex, Antigravity CLI, Gemini CLI and T3
-          Code. Claude Code and Codex also support permission requests in the
-          notch.
-        </p>
-      </details>
-      <details>
-        <summary>What connects to the internet?</summary>
-        <p>
-          Mochi runs locally with no telemetry or analytics. Usage checks,
-          Spotify album art (Apple Music artwork is read locally), lyrics from
-          LRCLIB, and update checks via <a href="/api/releases">trymochi.org</a>{" "}
-          (with GitHub and <code>gh</code> CLI fallback) use online services. Optional emotion
-          analysis uses your own API key and sends prompts to that provider.
-          Google Tasks import is temporarily disabled. See our{" "}
-          <a href="/privacy">Privacy Policy</a> for details.
-        </p>
-      </details>
-      <details>
-        <summary>How is Mochi licensed and distributed?</summary>
-        <p>
-          Mochi is free, open-source software licensed under{" "}
-          <a href="/LICENSE.txt">GPL-3.0-only</a>, with source code on{" "}
-          <a href="https://github.com/mochi-notch/mochi">GitHub</a>. Direct Mac
-          builds are Developer ID signed, notarized by Apple, and distributed
-          outside the Mac App Store.
-        </p>
-      </details>
-      <footer>
-        Mochi · <a href="/download">Download</a> ·{" "}
-        <a href="/privacy">Privacy</a> · <a href="/licenses">Licenses</a> ·{" "}
-        <a href="/LICENSE.txt">GPL-3.0-only</a> ·{" "}
-        <a href="https://github.com/mochi-notch/mochi">GitHub</a>{" "}
-        <a href="#home">Back to top</a>
-      </footer>
+    <section id="faq">
+      <div className="content">
+        <h2>Questions</h2>
+        <details>
+          <summary>Will Mochi run on my Mac?</summary>
+          <p>
+            Mochi requires a MacBook with a notch, Apple silicon and macOS 15
+            Sequoia or later.{" "}
+            <a href="/download">Download the signed and notarized .dmg</a>, open
+            it, and drag <code>Mochi.app</code> into your{" "}
+            <strong>Applications</strong> folder.
+          </p>
+        </details>
+        <details>
+          <summary>Which coding agents work with Mochi?</summary>
+          <p>
+            Mochi tracks Claude Code, Codex, Antigravity CLI, Gemini CLI and T3
+            Code. Claude Code and Codex also support permission requests in the
+            notch.
+          </p>
+        </details>
+        <details>
+          <summary>What connects to the internet?</summary>
+          <p>
+            Mochi runs locally with no telemetry or analytics. Usage checks,
+            Spotify album art (Apple Music artwork is read locally), lyrics from
+            LRCLIB, and update checks via{" "}
+            <a href="/api/releases">trymochi.org</a> (with GitHub and{" "}
+            <code>gh</code> CLI fallback) use online services. Optional emotion
+            analysis uses your own API key and sends prompts to that provider.
+            Google Tasks import is temporarily disabled. See our{" "}
+            <a href="/privacy">Privacy Policy</a> for details.
+          </p>
+        </details>
+        <details>
+          <summary>How is Mochi licensed and distributed?</summary>
+          <p>
+            Mochi is free, open-source software licensed under{" "}
+            <a href="/LICENSE.txt">GPL-3.0-only</a>, with source code on{" "}
+            <a href="https://github.com/mochi-notch/mochi">GitHub</a>. Direct
+            Mac builds are Developer ID signed, notarized by Apple, and
+            distributed outside the Mac App Store.
+          </p>
+        </details>
+        <footer>
+          Mochi · <a href="/download">Download</a> ·{" "}
+          <a href="/privacy">Privacy</a> · <a href="/licenses">Licenses</a> ·{" "}
+          <a href="/LICENSE.txt">GPL-3.0-only</a> ·{" "}
+          <a href="https://github.com/mochi-notch/mochi">GitHub</a>{" "}
+          <a href="#home">Back to top</a>
+        </footer>
+      </div>
     </section>
   );
 }

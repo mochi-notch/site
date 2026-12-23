@@ -106,19 +106,9 @@ pre {
   padding: 17px;
   border-radius: 10px;
 }
-.columns {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 36px;
-  margin-top: 46px;
-  text-align: left;
-}
 h3 {
   letter-spacing: -0.03em;
   font-size: 21px;
-}
-.columns p {
-  margin-top: 10px;
 }
 details {
   text-align: left;
@@ -240,37 +230,282 @@ dialog::backdrop {
   background: #08172b77;
   backdrop-filter: blur(5px);
 }
-nav {
-  position: absolute;
-  inset: 0 5vw auto;
-  z-index: 1;
-  pointer-events: none;
+/* The page scrolls past a world that holds still. The demo and captions rest
+   on top of it, and journey.js moves the layers. */
+html {
+  scroll-behavior: smooth;
 }
-nav > * {
-  pointer-events: auto;
-}
-.sky {
+.journey {
   --demo-height: 409px;
+  --ink: #101b2b;
   position: relative;
   isolation: isolate;
-  min-height: 100svh;
-  padding: 0 4vw clamp(185px, 23vh, 370px);
-  background: linear-gradient(#8bcbff, #d7f1ff 55%, #fff6df);
+  overflow-x: clip;
+  color: var(--ink);
 }
-.sky:before {
-  content: "";
+.journey[data-time="night"] {
+  --ink: #fff;
+}
+/* Spans the whole journey so sticky children stop exactly where it ends. */
+.rail {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background:
-    radial-gradient(
-      ellipse 45% 32% at 50% 59%,
-      #effaffee 5%,
-      #e5f6ffce 50%,
-      transparent 100%
-    ),
-    var(--alpine) center bottom/cover no-repeat;
-  mask-image: linear-gradient(transparent, #000 19%);
+  pointer-events: none;
+}
+.rail.front {
+  z-index: 3;
+}
+.rail nav {
+  position: sticky;
+  top: 0;
+  width: 90vw;
+}
+.rail nav > * {
+  pointer-events: auto;
+}
+.brand,
+.beta,
+.guide,
+.invite {
+  transition:
+    color 0.4s,
+    background-color 0.4s;
+}
+.journey[data-time="night"] .guide button {
+  background: #ffffffd9;
+}
+.journey[data-time="night"] .beta {
+  background: #fff;
+  color: #111a26;
+}
+.world {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100lvh;
+  overflow: hidden;
+  background: #8bcbff;
+}
+.layer {
+  position: absolute;
+  inset: 0;
+  background: center bottom / cover no-repeat;
+  transform-origin: 50% 62%;
+  will-change: transform, opacity;
+}
+.daySky {
+  background: linear-gradient(#99d1ff, #c4e4fb 38%, #fff6df 60%);
+}
+.duskSky {
+  background: linear-gradient(#7d86d6, #d79bc4 30%, #ffb08c 48%, #ffe0a3 62%);
+  opacity: 0;
+}
+.sun {
+  position: absolute;
+  top: 6vh;
+  left: 27%;
+  width: 118px;
+  height: 118px;
+  margin-left: -59px;
+  border-radius: 50%;
+  background: #fff3c4;
+  box-shadow:
+    0 0 60px 20px #ffe39ccc,
+    0 0 180px 90px #ffc37a80;
+  opacity: 0;
+}
+.cloudLeft {
+  background-image: url(/world/cloud-left.webp);
+  transform-origin: 0 30%;
+}
+.cloudRight {
+  background-image: url(/world/cloud-right.webp);
+  transform-origin: 100% 30%;
+}
+.far {
+  background-image: url(/world/far.webp);
+}
+.bank {
+  background-image: url(/world/bank.webp);
+}
+.meadow {
+  background-image: url(/world/meadow.webp);
+  transform-origin: 50% 100%;
+}
+.duskTint {
+  background: #ffc79c;
+  mix-blend-mode: multiply;
+  opacity: 0;
+}
+.nightTint {
+  background: linear-gradient(#26337c, #3b4a98 70%, #2c3a86);
+  mix-blend-mode: multiply;
+  opacity: 0;
+}
+.stars {
+  background-image: url(/world/stars.webp);
+  opacity: 0;
+}
+.lights {
+  background-image: url(/world/lights.webp);
+  filter: drop-shadow(0 0 9px #ffb84d);
+  opacity: 0;
+}
+.moon {
+  position: absolute;
+  top: 17vh;
+  left: 74%;
+  width: 112px;
+  height: 112px;
+  background: url(/world/moon.png) center / 100%;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 26px #cfdcffa0);
+  opacity: 0;
+}
+.walker {
+  position: absolute;
+  left: 0;
+  bottom: calc(100lvh - 100svh + 2.2vh);
+  width: clamp(80px, 9vw, 136px);
+  transform: translateX(calc(76vw - 50%));
+}
+.walker:before {
+  content: "";
+  position: absolute;
+  inset: auto 12% 1% 8%;
+  height: 11%;
+  border-radius: 50%;
+  background: #16351f66;
+}
+.walker .pet {
+  position: relative;
+  image-rendering: pixelated;
+}
+.pet.right,
+.pet.left {
+  --row: 10%;
+  animation: none;
+}
+.pet.left {
+  --row: 20%;
+}
+.pet.cheer {
+  --row: 80%;
+}
+.beat {
+  min-height: 140svh;
+  padding-bottom: 24svh;
+  scroll-margin-top: calc(var(--demo-height) - 8px);
+}
+.beat.hero {
+  min-height: calc(140svh - var(--demo-height));
+}
+.beat.night {
+  min-height: calc(150svh - var(--demo-height));
+  padding-bottom: 0;
+}
+.beat.night .links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #111a26;
+  background: #fff;
+}
+.caption {
+  position: sticky;
+  top: var(--demo-height);
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 12px 24px 0;
+  text-align: center;
+}
+.caption:before {
+  content: "";
+  position: absolute;
+  inset: -90px -26vw -90px;
+  z-index: -1;
+  background: radial-gradient(
+    closest-side,
+    var(--glow, #effaff) 12%,
+    color-mix(in srgb, var(--glow, #effaff) 78%, transparent) 48%,
+    transparent
+  );
+  opacity: var(--haze, 1);
+  pointer-events: none;
+}
+.late .caption {
+  --glow: #2a2358;
+  color: #fff;
+}
+.night .caption {
+  --glow: #18205a;
+  height: calc(100svh - var(--demo-height));
+}
+.night .caption:before {
+  inset-block: -90px 35%;
+}
+.caption h2 {
+  font-size: clamp(38px, 5vw, 72px);
+  font-weight: 780;
+  line-height: 1.04;
+}
+.caption p {
+  max-width: 540px;
+  margin: 14px auto 20px;
+  font-size: clamp(17px, 1.45vw, 21px);
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+  color: #122a41;
+}
+.late .caption p,
+.late .heroNote {
+  color: #e6e9ff;
+}
+.tries {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.tries button {
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 40px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #101b2b;
+  background: #ffffffe0;
+}
+/* Tabbing backwards must not leave a button behind the demo. */
+.caption :is(a, button) {
+  scroll-margin: calc(var(--demo-height) + 12px) 0 24px;
+}
+.caption:focus-within > * {
+  opacity: 1 !important;
+}
+#faq {
+  color: #fff;
+  background: #141c4a;
+}
+#faq .content {
+  max-width: 860px;
+}
+#faq p {
+  color: #d3daf6;
+}
+#faq details {
+  border-color: #ffffff2e;
+}
+#faq summary:after {
+  border-color: #b9c4f0;
+}
+#faq :focus-visible,
+.late :focus-visible,
+.journey[data-time="night"] nav :focus-visible {
+  outline-color: #a9ccff;
 }
 .guide,
 .invite {
@@ -284,7 +519,6 @@ nav > * {
 .guide {
   padding-top: 9px;
   pointer-events: auto;
-  color: #263e56;
 }
 .shell.instant,
 .shell.instant * {
@@ -293,15 +527,11 @@ nav > * {
 .guide > * {
   white-space: nowrap;
 }
-.guide:has(#back:not([hidden])) > span {
+.guide:has(#resume:not([hidden])) > span {
   display: none;
 }
-#back {
-  padding: 9px 15px;
-  border-radius: 24px;
-  pointer-events: auto;
-}
 .guide button {
+  color: #263e56;
   background: #ffffff80;
   padding: 9px 15px;
   border-radius: 24px;
@@ -364,9 +594,7 @@ header p {
   align-items: center;
   gap: 8px;
 }
-#try {
-  display: inline-flex;
-  align-items: center;
+.links button {
   gap: 8px;
 }
 .heroNote {
@@ -396,13 +624,6 @@ dialog .actions .dialogDownload {
   font-size: 14px;
   font-weight: 600;
 }
-.columns button {
-  display: inline-flex;
-  color: #185790;
-  font-size: 15px;
-  font-weight: 600;
-  margin: 0 10px 10px 0;
-}
 :focus-visible {
   outline: 3px solid #307efa;
   outline-offset: 2px;
@@ -415,35 +636,13 @@ dialog .actions .dialogDownload {
   nav {
     display: none;
   }
-  .guide button,
-  #back {
+  .guide button {
     min-height: 44px;
-  }
-  .columns button {
-    min-height: 44px;
-    margin-bottom: 0;
   }
   .heroNote button {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-  }
-  .columns {
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
-  .columns p {
-    margin: 8px 0 12px;
-  }
-  .sky:before {
-    background-image:
-      linear-gradient(
-        transparent 25%,
-        #e4f6fff5 52%,
-        #eaf8ffe0 70%,
-        transparent 90%
-      ),
-      var(--alpine);
   }
   header p {
     font-size: 17px;
@@ -453,7 +652,6 @@ dialog .actions .dialogDownload {
 @media (max-width: 530px) {
   .demo {
     width: 92vw;
-    height: 392px;
   }
   h1 {
     font-size: 9.25vw;
@@ -476,11 +674,8 @@ dialog .actions .dialogDownload {
     flex: 1;
     justify-content: center;
   }
-  #try {
+  .links button {
     gap: 4px;
-  }
-  .sky {
-    padding-bottom: 170px;
   }
   .content {
     padding-top: 65px;
@@ -516,7 +711,8 @@ dialog .actions .dialogDownload {
   width: var(--width);
   height: var(--demo-height);
   margin: auto;
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 2;
   pointer-events: none;
 }
@@ -543,13 +739,6 @@ dialog .actions .dialogDownload {
     BlinkMacSystemFont,
     Arial,
     sans-serif;
-}
-.demo:has(.open [data-go="Pin"][aria-pressed="true"]) {
-  position: fixed;
-  inset: 0 0 auto;
-}
-.sky:has(.shell.open [data-go="Pin"][aria-pressed="true"]) {
-  padding-top: var(--demo-height);
 }
 .shell.open {
   --speed: 0.38s;
@@ -1390,7 +1579,7 @@ dialog .actions .dialogDownload {
 }
 
 @media (max-width: 530px) {
-  .sky {
+  .journey {
     --demo-height: 402px;
   }
   .toolbar {
@@ -2308,4 +2497,46 @@ dialog .actions .dialogDownload {
 }
 [data-view="Home"][data-scene="Void"] {
   --edge: #0c0c18;
+}
+
+/* Short and narrow screens: the hero scrolls past instead of holding. */
+@media (max-height: 740px), (max-width: 530px) {
+  .beat {
+    min-height: 105svh;
+  }
+  .beat.hero {
+    min-height: 0;
+    padding-bottom: 30svh;
+  }
+  .beat.night {
+    min-height: calc(115svh - var(--demo-height));
+  }
+  .caption h2 {
+    font-size: clamp(32px, 9vw, 46px);
+  }
+  .caption p {
+    margin: 8px auto 12px;
+    font-size: 17px;
+    line-height: 1.38;
+  }
+  .walker {
+    width: 80px;
+  }
+  .sun,
+  .moon {
+    zoom: 0.68;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .late .caption {
+    --glow: #effaff;
+    color: #101b2b;
+  }
+  .late .caption p,
+  .late .heroNote {
+    color: #122a41;
+  }
 }
