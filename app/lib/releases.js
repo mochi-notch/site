@@ -99,7 +99,7 @@ async function probeAsset(url) {
     const res = await fetch(url, {
       method: "HEAD",
       redirect: "follow",
-      next: { revalidate: 300 },
+      cache: "no-store",
       signal: AbortSignal.timeout(5000),
     });
     return res.ok;
@@ -111,7 +111,7 @@ async function probeAsset(url) {
 async function fetchReleasesFromAtomFallback() {
   const res = await fetch(GITHUB_RELEASES_ATOM, {
     headers: { Accept: "application/atom+xml, application/xml" },
-    next: { revalidate: 300 },
+    cache: "no-store",
     signal: AbortSignal.timeout(10000),
   });
   if (!res.ok) return [];
@@ -183,7 +183,7 @@ export async function getReleases() {
   try {
     const res = await fetch(GITHUB_RELEASES_API, {
       headers,
-      next: { revalidate: 300 },
+      cache: "no-store",
       signal: AbortSignal.timeout(10000),
     });
     if (res.ok) {
