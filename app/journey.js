@@ -4,7 +4,7 @@ const steps = [
   { at: 0, view: "Home" },
   { at: 0.7, view: "Activity", hold: true },
   { at: 1.7, view: "Review", hold: true },
-  { at: 2.4, view: "Home", hold: true, approved: true },
+  { at: 2.22, view: "Home", hold: true, approved: true },
   { at: 2.75, view: "Calendar", hold: true },
   { at: 3.72, view: "Music", hold: true },
   { at: 4.72, view: "Files", hold: true },
@@ -24,8 +24,8 @@ const poses = [
   "paused",
   "working",
   "waiting",
+  "hello",
   "happy",
-  "cheer",
   "paused",
   "cheer",
 ];
@@ -49,7 +49,7 @@ function buddyAt(p) {
     x = to;
     pose = poses[i + 1];
   }
-  if (p >= 2.4 && p < 2.55) pose = "cheer";
+  if (p >= 2.22 && p < 2.55) pose = "cheer";
   return { x, pose };
 }
 
@@ -68,6 +68,7 @@ export function mountJourney(root, onStep) {
   );
   const buddy = $(".walker"),
     pet = $(".walker .pet"),
+    invite = $(".invite"),
     world = $(".world");
   const captions = [...root.querySelectorAll(".caption")].map((el) => ({
     el,
@@ -79,6 +80,7 @@ export function mountJourney(root, onStep) {
     line = 0, // Where captions rest, just under the demo.
     height = 0,
     width = 0,
+    size = 1,
     shown = null,
     step = null,
     frame = 0,
@@ -87,9 +89,17 @@ export function mountJourney(root, onStep) {
   function measure() {
     height = innerHeight;
     width = root.clientWidth;
+    size = buddy.offsetWidth;
     line = $(".demo").offsetHeight;
     for (const caption of captions)
       for (const part of caption.parts) part.top = part.el.offsetTop;
+    captions.forEach((caption, i) => {
+      const gap = parseFloat(getComputedStyle(caption.beat).paddingBottom);
+      // How far the page scrolls while this caption rests under the demo.
+      const rest = caption.beat.offsetHeight - gap - caption.el.offsetHeight;
+      caption.hold = i === captions.length - 1 ? Math.min(rest, 200) : rest;
+      caption.rest = rest;
+    });
     stops = captions.map(
       ({ beat }) => beat.getBoundingClientRect().top + scrollY - line,
     );
@@ -104,23 +114,36 @@ export function mountJourney(root, onStep) {
     return i + clamp((y - stops[i]) / length);
   }
 
-  function fadeCaptions() {
-    const tops = captions.map(({ el }) => el.getBoundingClientRect().top);
+  // Turn eased progress back into a scroll position, so text eases with the world.
+  function scrollAt(p) {
+    const i = Math.min(Math.floor(p), stops.length - 1);
+    const next = stops[i + 1] ?? stops[i] + height;
+    return stops[i] + (next - stops[i]) * (p - i);
+  }
+
+  function fadeCaptions(y) {
     const room = height - line;
-    captions.forEach(({ el, parts }, i) => {
-      const away = tops[i] - line;
-      let most = 0;
-      parts.forEach((part, n) => {
-        const lag = still.matches ? 0 : n * 22;
-        const opacity =
-          away > 0
-            ? 1 - clamp((away + lag - room * 0.08) / (room * 0.45))
-            : 1 - clamp((-away - part.top) / 36);
-        most = Math.max(most, opacity);
-        part.el.style.opacity = opacity;
-      });
-      el.style.setProperty("--haze", most);
+    captions.forEach(({ el, parts, hold, rest }, i) => {
+      const past = y - stops[i];
+      const enter = 1 - ramp(-past, room * 0.08, room * 0.6);
+      // Captions with time to rest leave as one piece before sticky lets go.
+      const leave = hold > 200 ? ramp(past, hold - 190, hold - 20) : 0;
+      const opacity = Math.min(enter, 1 - leave);
+      el.style.opacity = opacity;
+      el.style.pointerEvents = opacity < 0.1 ? "none" : "";
+      if (!still.matches)
+        el.style.transform = `translateY(${-leave * 34}px) scale(${1 - leave * 0.03})`;
+      // Taller ones, like the hero on a phone, soften as they reach the demo.
+      for (const part of parts)
+        part.el.style.opacity =
+          hold > 200
+            ? 1
+            : 1 - clamp((past - Math.max(rest, 0) - part.top) / 56);
     });
+    const end = root.offsetHeight - height;
+    const closing = 1 - ramp(y, end + 10, end + 170);
+    invite.style.opacity = closing;
+    invite.style.visibility = closing ? "" : "hidden";
   }
 
   function paintWorld(p) {
@@ -147,18 +170,17 @@ export function mountJourney(root, onStep) {
     root.dataset.time = p > 4.88 ? "night" : "day";
 
     const { x, pose } = buddyAt(p);
-    const size = buddy.offsetWidth;
     const walking = pose === "left" || pose === "right";
-    const stride = Math.floor(((x / 100) * width) / (size * 0.13));
-    buddy.style.transform = `translate(${(x / 100) * width - size / 2}px, ${walking && stride % 2 ? -3 : 0}px)`;
+    const stride = Math.floor(((x / 100) * width) / (size * 0.09));
+    buddy.style.transform = `translateX(${(x / 100) * width - size / 2}px)`;
     if (pet.dataset.pose !== pose) {
       pet.dataset.pose = pose;
       pet.className = "pet " + pose;
       pet.style.backgroundPositionX = "";
     }
     if (walking) {
-      const cell = (((pose === "left" ? -stride : stride) % 8) + 8) % 8;
-      pet.style.backgroundPositionX = (cell * 100) / 7 + "%";
+      const cell = (((pose === "left" ? -stride : stride) % 6) + 6) % 6;
+      pet.style.backgroundPositionX = (cell * 100) / 24 + "%";
     }
   }
 
@@ -179,11 +201,11 @@ export function mountJourney(root, onStep) {
     else {
       // Ease toward the scroll position so wheel notches feel smooth.
       const elapsed = last ? Math.min(250, now - last) : 16;
-      shown += (target - shown) * (1 - Math.exp(-elapsed / 85));
+      shown += (target - shown) * (1 - Math.exp(-elapsed / 70));
       if (Math.abs(target - shown) < 0.0006) shown = target;
     }
     last = now;
-    fadeCaptions();
+    fadeCaptions(scrollAt(shown));
     if (!still.matches) paintWorld(shown);
     const next = steps.findLast(({ at }) => shown >= at);
     if (next !== step) {

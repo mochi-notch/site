@@ -58,6 +58,19 @@ export function Preview({ view, children }) {
   );
 }
 
+// Images rather than CSS backgrounds: the browser keeps each layer at the artwork's
+// own size, so a dense display has the memory to move them all without flickering.
+function Art({ name, file }) {
+  return (
+    <img
+      className={"layer " + name}
+      data-layer={name}
+      src={`/world/${file}.webp`}
+      alt=""
+    />
+  );
+}
+
 export function Journey({ children }) {
   const root = useRef(null);
   const { demo } = useContext(DemoContext);
@@ -74,15 +87,15 @@ export function Journey({ children }) {
           <div className="layer daySky"></div>
           <div className="layer duskSky" data-layer="duskSky"></div>
           <div className="sun" data-layer="sun"></div>
-          <div className="layer cloudLeft" data-layer="cloudLeft"></div>
-          <div className="layer cloudRight" data-layer="cloudRight"></div>
-          <div className="layer far" data-layer="far"></div>
-          <div className="layer bank" data-layer="bank"></div>
-          <div className="layer meadow" data-layer="meadow"></div>
+          <Art name="cloudLeft" file="cloud-left" />
+          <Art name="cloudRight" file="cloud-right" />
+          <Art name="far" file="far" />
+          <Art name="bank" file="bank" />
+          <Art name="meadow" file="meadow" />
           <div className="layer duskTint" data-layer="duskTint"></div>
           <div className="layer nightTint" data-layer="nightTint"></div>
-          <div className="layer stars" data-layer="stars"></div>
-          <div className="layer lights" data-layer="lights"></div>
+          <Art name="stars" file="stars" />
+          <Art name="lights" file="lights" />
           <div className="moon" data-layer="moon"></div>
           <div className="walker">
             <span className="pet paused"></span>

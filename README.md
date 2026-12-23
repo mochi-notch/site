@@ -23,4 +23,4 @@ All activity, usage, calendar entries and files are samples. The two usage meter
 
 ## Artwork
 
-The island scenes and openai.png come from the native Mochi asset catalog. rocky.webp is the Rocky (Codex) pet atlas from the local Mochi installation. The demo uses sample text and the alpine illustration for cover art. Preserve the Notchi credits and license. Confirm artwork rights and applicable notices before publishing.
+The island scenes, openai.png and the sprite sheets packed into claude.png come from the native Mochi asset catalog. rocky.webp is the Rocky (Codex) pet atlas from the local Mochi installation. The demo uses sample text and the alpine illustration for cover art. Preserve the Notchi credits and license. Confirm artwork rights and applicable notices before publishing.

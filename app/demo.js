@@ -73,7 +73,6 @@ export function mountDemo(root, dialog, setAnswered) {
     branch: true,
     island: true,
     auto: false,
-    pet: "rocky",
     music: true,
     lyrics: true,
     monday: false,
@@ -202,7 +201,7 @@ export function mountDemo(root, dialog, setAnswered) {
     return `<div class="feedHead"><b>${data.id}</b>${prefs.branch ? button("Branch", svg("Branch") + data.branch, 'title="Copy sample branch"') : ""}<strong>${data.mode}</strong></div>
  <div class="log" role="region" aria-label="Simulated conversation" tabindex="0"><div class="prompt">${data.prompt}</div>
  ${log.map(entry).join("")}
- ${!work && !decision ? '<div class="ask"><b>Allow Codex to run this command?</b><code>npm run test</code>' + answers() + "</div>" : ""}</div>
+ ${!work && !decision ? '<div class="ask"><b>Allow Claude Code to run this command?</b><code>npm run test</code>' + answers() + "</div>" : ""}</div>
  <div class="feedStatus">${work ? (activityStep === 3 ? button("ReplayFeed", "↻ Replay session") : '<span>✻ Checking layout for <time id="duration">' + clock(seconds) + "</time>…</span>") : decision ? button("Repeat", "↻ Replay request") : "Waiting for approval"}</div>
  ${meters()}`;
   }
@@ -216,7 +215,7 @@ export function mountDemo(root, dialog, setAnswered) {
     );
   }
   function reviewCard() {
-    return `<div class="row"><h3>Codex needs approval</h3>${button("Details", "Details ›")}</div>
+    return `<div class="row"><h3>Claude Code needs approval</h3>${button("Details", "Details ›")}</div>
  <strong>TERMINAL</strong><pre>npm run test</pre><p>Run the project tests? This demo won’t execute commands.</p>
  ${answers()}`;
   }
@@ -580,11 +579,9 @@ export function mountDemo(root, dialog, setAnswered) {
         );
       case "Providers":
         return (
-          select("pet", "Codex buddy", ["rocky", "classic"]) +
           help(
-            "Rocky uses the imported laptop animation. Classic uses Mochi’s built-in sprites.",
-          ) +
-          button("Home", "See buddies", 'class="pill"')
+            "Each coding agent gets its own buddy. This demo shows Claude’s.",
+          ) + button("Home", "See buddies", 'class="pill"')
         );
       case "Usage & Budget":
         return (
@@ -792,12 +789,12 @@ export function mountDemo(root, dialog, setAnswered) {
   function home() {
     return `<div class="scene" data-scene="${scenes[scene]}">
    <button data-go="Cycle" aria-label="Change island scene" title="Change island scene"></button>
-   <button class="mascot" data-go="RequestBuddy" aria-label="Show testing session"><span class="pet ${prefs.pet} ${buddy()}"></span></button>
-   <button class="mascot worker" data-go="WorkBuddy" aria-label="Show working session"><span class="pet ${prefs.pet} ${activityStep === 3 ? (prefs.emotion ? "happy" : "paused") : "working"}"></span></button>
+   <button class="mascot" data-go="RequestBuddy" aria-label="Show testing session"><span class="pet ${buddy()}"></span></button>
+   <button class="mascot worker" data-go="WorkBuddy" aria-label="Show working session"><span class="pet ${activityStep === 3 ? (prefs.emotion ? "happy" : "paused") : "working"}"></span></button>
  </div>
  <div class="overview">
-  <button class="session work" data-go="Activity"><i></i><span><b>Polish the website</b><small>Codex · ${activityStep === 3 ? "Keyboard checks passed" : "Checking the layout"}</small></span><em id="duration">${activityStep === 3 ? "idle" : clock(seconds)}</em>${svg("Down")}</button>
-  <div class="requestLine"><button class="session request" data-go="Tests"><i></i><span><b>Run the project tests</b><small>Codex · ${decision || "Needs approval · npm run test"}</small></span></button>
+  <button class="session work" data-go="Activity"><i></i><span><b>Polish the website</b><small>Claude Code · ${activityStep === 3 ? "Keyboard checks passed" : "Checking the layout"}</small></span><em id="duration">${activityStep === 3 ? "idle" : clock(seconds)}</em>${svg("Down")}</button>
+  <div class="requestLine"><button class="session request" data-go="Tests"><i></i><span><b>Run the project tests</b><small>Claude Code · ${decision || "Needs approval · npm run test"}</small></span></button>
    <button class="reviewLink" data-go="${decision ? "Repeat" : "Review"}">${decision ? "Replay" : "Review"}${svg("Down")}</button></div>
   ${meters()}
   <div class="strip">
@@ -968,8 +965,11 @@ export function mountDemo(root, dialog, setAnswered) {
   };
 
   // Match MochiPreferences' default hover delays and PanelTabSwitcher's dwell.
+  // Panels also move under a resting cursor as the page scrolls. Ignore those.
+  const moved = (e) => e.movementX !== 0 || e.movementY !== 0;
   shell.onpointerenter = (e) => {
     cancel(leaveTimer);
+    if (!moved(e)) return;
     if (e.pointerType === "mouse" && !opened && prefs.hover)
       hoverTimer = schedule(openPanel, prefs.open);
   };
@@ -1064,6 +1064,7 @@ export function mountDemo(root, dialog, setAnswered) {
     b.onpointerenter = (e) => {
       if (
         e.pointerType !== "mouse" ||
+        !moved(e) ||
         document.activeElement.matches("#add input")
       )
         return;
@@ -1249,6 +1250,7 @@ export function mountDemo(root, dialog, setAnswered) {
     cancel(leaveTimer);
     cancel(tabTimer);
     guided = Boolean(step.hold);
+    shell.classList.toggle("touring", guided);
     playing = step.view === "Music";
     if (!step.view) {
       if (!opened) return;
@@ -1264,6 +1266,7 @@ export function mountDemo(root, dialog, setAnswered) {
   function setTaken(next) {
     taken = next;
     if (taken) guided = false;
+    shell.classList.remove("touring");
     resume.hidden = !taken;
   }
   root.addEventListener(
@@ -1306,14 +1309,14 @@ export function mountDemo(root, dialog, setAnswered) {
   const waveform = compact.querySelector(".wave")?.outerHTML || "";
   function renderCompact() {
     const slots = {
-      Agent: '<span class="pet ' + prefs.pet + ' working"></span>',
+      Agent: '<span class="pet working"></span>',
       Music: prefs.wave ? waveform : "",
       Usage: '<b class="blue">8%</b>',
       Empty: "<span></span>",
     };
     compact.innerHTML =
       !decision && prefs.approval
-        ? "<span>● Codex</span><b>Review</b>"
+        ? "<span>● Claude</span><b>Review</b>"
         : timer && prefs.countdown
           ? "<span>◷</span><b data-time>" + clock(timer) + "</b>"
           : slots[prefs.left] + slots[prefs.right];
@@ -1435,6 +1438,26 @@ export function mountDemo(root, dialog, setAnswered) {
     updatePlayback();
   }, 1000);
   openPanel(true);
+
+  // Lay out each tour panel once, unseen, so its first switch doesn't drop a frame.
+  ["Activity", "Review", "Calendar", "Music", "Files"].forEach((name, i) =>
+    schedule(
+      () => {
+        const current = view,
+          draft = document.createElement("div");
+        view = name;
+        draft.className = "pane";
+        draft.inert = true;
+        draft.style.cssText = "position:absolute;width:100%;visibility:hidden";
+        draft.innerHTML = panel();
+        view = current;
+        tray.append(draft);
+        draft.getBoundingClientRect();
+        draft.remove();
+      },
+      120 + i * 40,
+    ),
+  );
 
   return {
     visit,
