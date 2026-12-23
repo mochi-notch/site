@@ -53,6 +53,78 @@ function buddyAt(p) {
   return { x, pose };
 }
 
+const load = async (src) => {
+  const image = new Image();
+  image.src = src;
+  await image.decode();
+  return image;
+};
+
+// Paint each piece of scenery once. Scrolling then only moves the finished canvases,
+// so glows are drawn here too instead of being CSS filters the browser redoes.
+async function drawScenery(world) {
+  for (const canvas of world.querySelectorAll("[data-sky]")) {
+    const pen = canvas.getContext("2d");
+    const fill = pen.createLinearGradient(0, 0, 0, canvas.height);
+    for (const stop of canvas.dataset.sky.split(", ")) {
+      const [color, at] = stop.split(" ");
+      fill.addColorStop(at / 100, color);
+    }
+    pen.fillStyle = fill;
+    pen.fillRect(0, 0, canvas.width, canvas.height);
+  }
+
+  const sun = world.querySelector(".sun").getContext("2d");
+  const disc = (radius, color, blur = 0) => {
+    // Draw off the canvas, so only the blurred shadow lands on it.
+    const away = blur ? 2000 : 0;
+    sun.shadowBlur = blur;
+    sun.shadowColor = color;
+    sun.shadowOffsetX = away;
+    sun.fillStyle = blur ? "#000" : color;
+    sun.beginPath();
+    sun.arc(329 - away, 329, radius, 0, Math.PI * 2);
+    sun.fill();
+  };
+  disc(149, "#ffc37a80", 180);
+  disc(79, "#ffe39ccc", 60);
+  disc(59, "#fff3c4");
+
+  const pieces = [...world.querySelectorAll("[data-art]")];
+  await Promise.all([
+    ...pieces.map(async (canvas) => {
+      const pen = canvas.getContext("2d");
+      const art = await load(canvas.dataset.art);
+      if (canvas.dataset.layer === "lights") {
+        pen.shadowBlur = 9;
+        pen.shadowColor = "#ffb84d";
+      }
+      pen.drawImage(art, 0, 0);
+    }),
+    load("/world/moon.png").then((art) => {
+      const pen = world.querySelector(".moon").getContext("2d");
+      pen.imageSmoothingEnabled = false;
+      pen.shadowBlur = 52;
+      pen.shadowColor = "#cfdcffa0";
+      pen.drawImage(art, 120, 120, 224, 224);
+    }),
+  ]);
+}
+
+// The glow behind each caption is one soft blur, so a tiny canvas stretches well.
+function drawGlow(canvas) {
+  const color = getComputedStyle(canvas).getPropertyValue("--glow").trim();
+  const pen = canvas.getContext("2d");
+  const fill = pen.createRadialGradient(32, 32, 0, 32, 32, 32);
+  fill.addColorStop(0.12, color || "#effaff");
+  fill.addColorStop(0.48, (color || "#effaff") + "c7");
+  fill.addColorStop(1, (color || "#effaff") + "00");
+  pen.clearRect(0, 0, 64, 64);
+  pen.fillStyle = fill;
+  pen.fillRect(0, 0, 64, 64);
+  canvas.style.background = "none";
+}
+
 // Scrolling stays native: sticky positioning holds things still, and this module
 // only turns the scroll position into transforms and opacity.
 export function mountJourney(root, onStep) {
@@ -73,7 +145,10 @@ export function mountJourney(root, onStep) {
   const captions = [...root.querySelectorAll(".caption")].map((el) => ({
     el,
     beat: el.parentElement,
-    parts: [...el.children].map((part) => ({ el: part, top: 0 })),
+    parts: [...el.querySelectorAll(":scope > :not(.glow)")].map((part) => ({
+      el: part,
+      top: 0,
+    })),
   }));
 
   let stops = [],
@@ -131,6 +206,8 @@ export function mountJourney(root, onStep) {
       const opacity = Math.min(enter, 1 - leave);
       el.style.opacity = opacity;
       el.style.pointerEvents = opacity < 0.1 ? "none" : "";
+      // Only captions on their way in or out get graphics memory of their own.
+      el.style.willChange = opacity ? "transform, opacity" : "";
       if (!still.matches)
         el.style.transform = `translateY(${-leave * 34}px) scale(${1 - leave * 0.03})`;
       // Taller ones, like the hero on a phone, soften as they reach the demo.
@@ -227,12 +304,17 @@ export function mountJourney(root, onStep) {
     "change",
     () => {
       if (still.matches) restWorld();
+      root.querySelectorAll(".glow").forEach(drawGlow);
       request();
     },
     { signal },
   );
   if (still.matches) restWorld();
-  world.dataset.ready = "";
+  root.querySelectorAll(".glow").forEach(drawGlow);
+  drawScenery(world).then(
+    () => (world.dataset.ready = ""),
+    () => {}, // The still picture stays up if a piece fails to load.
+  );
   measure();
 
   return {

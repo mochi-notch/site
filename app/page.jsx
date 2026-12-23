@@ -47,6 +47,7 @@ function Hero() {
   return (
     <div className="beat hero">
       <header className="caption">
+        <canvas className="glow" width="64" height="64" aria-hidden="true" />
         <h1>
           A little world in
           <br />
@@ -77,6 +78,7 @@ function Features() {
     <>
       <section className="beat" id="features">
         <div className="caption">
+          <canvas className="glow" width="64" height="64" aria-hidden="true" />
           <h2>While your code runs</h2>
           <p>
             Each coding session gets a pixel buddy. Select a buddy to read its
@@ -89,6 +91,7 @@ function Features() {
       </section>
       <section className="beat">
         <div className="caption">
+          <canvas className="glow" width="64" height="64" aria-hidden="true" />
           <h2>Answer from the notch</h2>
           <p>
             When Claude Code or Codex asks for permission, inspect the command
@@ -101,6 +104,7 @@ function Features() {
       </section>
       <section className="beat">
         <div className="caption">
+          <canvas className="glow" width="64" height="64" aria-hidden="true" />
           <h2>Plan a break</h2>
           <p>Check your next meeting, then add a reminder to take a walk.</p>
           <div className="tries">
@@ -111,6 +115,7 @@ function Features() {
       </section>
       <section className="beat">
         <div className="caption">
+          <canvas className="glow" width="64" height="64" aria-hidden="true" />
           <h2>Pick a track</h2>
           <p>
             Skip a song or scrub through the track. The demo player stays
@@ -123,6 +128,7 @@ function Features() {
       </section>
       <section className="beat late">
         <div className="caption">
+          <canvas className="glow" width="64" height="64" aria-hidden="true" />
           <h2>Keep files handy</h2>
           <p>
             Clear a sample file from the shelf and reset it whenever you like.
@@ -139,6 +145,7 @@ function Night() {
   return (
     <section className="beat late night">
       <div className="caption">
+        <canvas className="glow" width="64" height="64" aria-hidden="true" />
         <h2>Bring Mochi home</h2>
         <p>Free and open source for notched MacBooks.</p>
         <div className="links">

@@ -58,15 +58,27 @@ export function Preview({ view, children }) {
   );
 }
 
-// Images rather than CSS backgrounds: the browser keeps each layer at the artwork's
-// own size, so a dense display has the memory to move them all without flickering.
+// The scenery is drawn onto canvases by journey.js. A canvas moves as one finished
+// picture, while a browser short on graphics memory drops pieces of large images.
 function Art({ name, file }) {
   return (
-    <img
+    <canvas
       className={"layer " + name}
       data-layer={name}
-      src={`/world/${file}.webp`}
-      alt=""
+      data-art={`/world/${file}.webp`}
+      width="1672"
+      height="941"
+    />
+  );
+}
+function Sky({ name, stops }) {
+  return (
+    <canvas
+      className={"layer sky " + name}
+      data-layer={name}
+      data-sky={stops}
+      width="4"
+      height="512"
     />
   );
 }
@@ -84,19 +96,23 @@ export function Journey({ children }) {
     <div className="journey" id="home" ref={root}>
       <div className="rail" aria-hidden="true">
         <div className="world">
-          <div className="layer daySky"></div>
-          <div className="layer duskSky" data-layer="duskSky"></div>
-          <div className="sun" data-layer="sun"></div>
+          <Sky name="daySky" stops="#99d1ff 0, #c4e4fb 38, #fff6df 60" />
+          <Sky
+            name="duskSky"
+            stops="#7d86d6 0, #d79bc4 30, #ffb08c 48, #ffe0a3 62"
+          />
+          <canvas className="sun" data-layer="sun" width="658" height="658" />
           <Art name="cloudLeft" file="cloud-left" />
           <Art name="cloudRight" file="cloud-right" />
           <Art name="far" file="far" />
           <Art name="bank" file="bank" />
           <Art name="meadow" file="meadow" />
           <div className="layer duskTint" data-layer="duskTint"></div>
-          <div className="layer nightTint" data-layer="nightTint"></div>
+          <Sky name="nightTint" stops="#26337c 0, #3b4a98 70, #2c3a86 100" />
           <Art name="stars" file="stars" />
           <Art name="lights" file="lights" />
-          <div className="moon" data-layer="moon"></div>
+          <canvas className="moon" data-layer="moon" width="464" height="464" />
+          <img className="layer poster" src="/alpine.webp" alt="" />
           <div className="walker">
             <span className="pet paused"></span>
           </div>

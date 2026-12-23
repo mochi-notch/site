@@ -297,26 +297,28 @@ html {
   transform-origin: 50% 62%;
   will-change: transform, opacity;
 }
-.daySky {
-  background: linear-gradient(#99d1ff, #c4e4fb 38%, #fff6df 60%);
+.sky {
+  object-fit: fill;
+}
+/* The whole scene as one picture, until its pieces are drawn. */
+.poster {
+  will-change: auto;
+}
+.world[data-ready] .poster {
+  display: none;
 }
 .duskSky {
-  background: linear-gradient(#7d86d6, #d79bc4 30%, #ffb08c 48%, #ffe0a3 62%);
   opacity: 0;
 }
 .sun {
   position: absolute;
   top: 6vh;
   left: 27%;
-  width: 118px;
-  height: 118px;
-  margin-left: -59px;
-  border-radius: 50%;
-  background: #fff3c4;
-  box-shadow:
-    0 0 60px 20px #ffe39ccc,
-    0 0 180px 90px #ffc37a80;
+  width: 658px;
+  height: 658px;
+  margin: -270px 0 0 -329px;
   opacity: 0;
+  will-change: transform, opacity;
 }
 .cloudLeft {
   transform-origin: 0 30%;
@@ -333,7 +335,6 @@ html {
   opacity: 0;
 }
 .nightTint {
-  background: linear-gradient(#26337c, #3b4a98 70%, #2c3a86);
   mix-blend-mode: multiply;
   opacity: 0;
 }
@@ -341,19 +342,17 @@ html {
   opacity: 0;
 }
 .lights {
-  filter: drop-shadow(0 0 9px #ffb84d);
   opacity: 0;
 }
 .moon {
   position: absolute;
   top: 17vh;
   left: 74%;
-  width: 112px;
-  height: 112px;
-  background: url(/world/moon.png) center / 100%;
-  image-rendering: pixelated;
-  filter: drop-shadow(0 0 26px #cfdcffa0);
+  width: 232px;
+  height: 232px;
+  margin: -60px 0 0 -60px;
   opacity: 0;
+  will-change: transform, opacity;
 }
 .walker {
   position: absolute;
@@ -361,6 +360,7 @@ html {
   bottom: calc(100lvh - 100svh + 2.2vh);
   width: clamp(116px, 13vw, 196px);
   transform: translateX(calc(76vw - 50%));
+  will-change: transform;
 }
 .beat {
   min-height: 140svh;
@@ -382,7 +382,6 @@ html {
   background: #fff;
 }
 .caption {
-  will-change: transform, opacity;
   position: sticky;
   top: var(--demo-height);
   max-width: 760px;
@@ -390,10 +389,11 @@ html {
   padding: 12px 24px 0;
   text-align: center;
 }
-.caption:before {
-  content: "";
+.glow {
   position: absolute;
-  inset: -90px -26vw -90px;
+  inset: -90px -26vw;
+  width: calc(100% + 52vw);
+  height: calc(100% + 180px);
   z-index: -1;
   background: radial-gradient(
     closest-side,
@@ -411,8 +411,8 @@ html {
   --glow: #18205a;
   height: calc(100svh - var(--demo-height));
 }
-.night .caption:before {
-  inset-block: -90px 35%;
+.night .glow {
+  height: calc(65% + 90px);
 }
 .caption h2 {
   font-size: clamp(38px, 5vw, 72px);
@@ -648,16 +648,6 @@ dialog .actions .dialogDownload {
   }
   .content {
     padding-top: 65px;
-  }
-}
-@media (max-width: 940px) {
-  header:before {
-    content: "Mochi";
-    display: block;
-    font-size: 19px;
-    letter-spacing: -0.04em;
-    font-weight: 750;
-    margin-bottom: 8px;
   }
 }
 
@@ -2462,8 +2452,8 @@ dialog .actions .dialogDownload {
     min-height: calc(115svh - var(--demo-height));
   }
   /* Keep the glow off the buddy, who stands closer to the text here. */
-  .caption:before {
-    bottom: -16px;
+  .glow {
+    height: calc(100% + 106px);
   }
   .caption h2 {
     font-size: clamp(32px, 9vw, 46px);
