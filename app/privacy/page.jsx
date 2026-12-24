@@ -59,9 +59,13 @@ export default function PrivacyPage() {
             usage limits from your AI coding providers.
           </li>
           <li>
-            <strong>Emotion Analysis (opt-in):</strong> off by default. If you
-            supply your own API key, Mochi sends your prompt text to the
-            provider you selected so it can infer mascot expressions.
+            <strong>Emotion Analysis (opt-in):</strong> off until you turn it on
+            in Settings; it stays on if you had already saved an API key before
+            version 1.8.6. While it’s on, Mochi sends up to about 2,000
+            characters of each prompt to the provider you selected so it can
+            infer mascot expressions. It uses the API key you saved in Mochi. If
+            you selected Claude and haven’t saved a key, it uses the key and
+            server address in Claude Code’s settings.
           </li>
           <li>
             <strong>Spotify &amp; lyrics:</strong> Mochi uses macOS Automation
